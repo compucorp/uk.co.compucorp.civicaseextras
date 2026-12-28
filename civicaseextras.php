@@ -46,56 +46,6 @@ function civicaseextras_civicrm_alterAngular(AngularManager $angular) {
 }
 
 /**
- * Implements hook_civicrm_alterContent().
- *
- * @link https://docs.civicrm.org/dev/en/latest/hooks/hook_civicrm_alterContent/
- */
-function civicaseextras_civicrm_alterContent (&$content, $context, $templateName, $form) {
-  $isViewingTheCaseAdminForm = get_class($form) === CRM_Admin_Form_Setting_Case::class;
-
-  if ($isViewingTheCaseAdminForm) {
-    _civicaseextras_alterContent_addCivicaseAdminSettingsFields($content);
-  }
-}
-
-/**
- * Implements hook_civicrm_preProcess().
- *
- * @link https://docs.civicrm.org/dev/en/latest/hooks/hook_civicrm_preProcess/
- */
-function civicaseextras_civicrm_preProcess($formName, &$form) {
-  if ($formName == 'CRM_Admin_Form_Setting_Case') {
-    _civicaseextras_preProcess_addCivicaseAdminSettingsFieldsReference($form);
-  }
-}
-
-/**
- * Adds extra settings fields to the Civicase Admin Settings form.
- *
- * @param string $content the original form content.
- */
-function _civicaseextras_alterContent_addCivicaseAdminSettingsFields (&$content) {
-  $settingsTemplateHtml = _civicaseextras_getTemplateContent('CRM/Civicaseextra/Admin/Form/Settings.tpl');
-
-  $doc = phpQuery::newDocumentHTML($content);
-  $doc->find('table.form-layout-compressed tr:last')->append($settingsTemplateHtml);
-
-  $content = $doc->getDocument();
-}
-
-/**
- * It adds extra settings to the Civicase settings page.
- *
- * @param object $form a reference to the civicase admin form.
- */
-function _civicaseextras_preProcess_addCivicaseAdminSettingsFieldsReference (&$form) {
-  $settings = $form->getVar('_settings');
-  $settings['civicaseCaseLastUpdatedNotificationLimit'] = CRM_Core_BAO_Setting::SYSTEM_PREFERENCES_NAME;
-
-  $form->setVar('_settings', $settings);
-}
-
-/**
  * Replaces the date column type on case lists so it displays an alert when the
  * given date is overdue.
  *
